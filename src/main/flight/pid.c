@@ -529,8 +529,7 @@ static float calculateFixedWingTPAFactor(uint16_t throttle)
         if (currentControlProfile->throttle.fixedWingTauMs) {
             pitchThrottleSpeedFactor = pt1FilterApply(&fixedWingTpaFilter, pitchThrottleSpeedFactor);
         }
-        DEBUG_SET(DEBUG_ALWAYS, 4, currentControlProfile->throttle.fixedWingTauMs);
-DEBUG_SET(DEBUG_ALWAYS, 5, pitchThrottleSpeedFactor);
+
         // Calculate TPA according to throttle with compensation for pitch attitude
         tpaFactor = 0.5f + 0.5f * ((tpaBreakpoint - throttleIdleValue) / (float)(pitchThrottleSpeedFactor - throttleIdleValue));
 
@@ -596,7 +595,7 @@ void updatePIDCoefficients(void)
         tpaFactor = calculateMultirotorTPAFactor(rcCommand[THROTTLE]);
         iTermFactor = tpaFactor;  // Multirotor uses same factor
     }
-DEBUG_SET(DEBUG_ALWAYS, 3, 100 * tpaFactor);
+
     if (tpaFactor != tpaFactorprev) {
         pidGainsUpdateRequired = true;
     }
@@ -908,8 +907,7 @@ static void NOINLINE pidApplyFixedWingRateController(pidState_t *pidState, float
     }
 
     axisPID[pidState->axis] = constrainf(newPTerm + newFFTerm + pidState->errorGyroIf + newDTerm, -limit, +limit);
-DEBUG_SET(DEBUG_ALWAYS, 0, axisPID[0]);
-DEBUG_SET(DEBUG_ALWAYS, 1, axisPID[1]);
+
     if (FLIGHT_MODE(SOARING_MODE) && pidState->axis == FD_PITCH && calculateRollPitchCenterStatus() == CENTERED) {
         if (!angleFreefloatDeadband(DEGREES_TO_DECIDEGREES(navConfig()->fw.soaring_pitch_deadband), FD_PITCH)) {
             axisPID[FD_PITCH] = 0;  // center pitch servo if pitch attitude within soaring mode deadband
